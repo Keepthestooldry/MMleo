@@ -4,8 +4,8 @@
     "icon": "logo.ico",
     "mirrorchyan_rid": "MMleo",
     "mirrorchyan_multiplatform": true,
-    "mfa_min_version": "v2.6.7",
-    "mfa_max_version": "v2.6.7",
+    "mfa_min_version": "v2.16.4",
+    "mfa_max_version": "v2.16.4",
     "interface_version": 2,
     "controller": [
         {
@@ -163,10 +163,6 @@
                 "第三首使用编队",
                 "第四首使用编队",
                 "打完后自动领取星光奖励"
-            ],
-            "advanced": [
-                "手动输入巡演执行次数",
-                "手动输入巡演关卡"
             ]
         },
         {
@@ -176,8 +172,12 @@
         },
         {
             "name": "临时打歌",
-            "doc": "用于各种需要临时打歌的情况，需要处于打歌界面",
+            "doc": "单场模式从打歌界面启动。普通演唱会可启用连续打歌，并指定场数、游戏内自动、BP和队伍。",
             "entry": "星光演唱会打歌中",
+            "option": [
+                "临时打歌触控方式",
+                "临时打歌模式"
+            ],
             "pipeline_override": {
                 "星光演唱会打歌中": {
                     "next": []
@@ -238,6 +238,205 @@
         }
     ],
     "option": {
+        "临时打歌模式": {
+            "type": "select",
+            "default_case": "只打一场",
+            "cases": [
+                {
+                    "name": "只打一场"
+                },
+                {
+                    "name": "连续打歌",
+                    "option": [
+                        "连续打歌场数",
+                        "游戏内自动打歌",
+                        "连续打歌BP",
+                        "连续打歌队伍"
+                    ],
+                    "pipeline_override": {
+                        "星光演唱会打歌中": {
+                            "recognition": "DirectHit",
+                            "custom_action": "MusicRepeat"
+                        }
+                    }
+                }
+            ]
+        },
+        "游戏内自动打歌": {
+            "type": "switch",
+            "label": "游戏内自动打歌",
+            "default_case": "No",
+            "description": "打开时使用游戏的自动演出，关闭时使用所选临时打歌触控方式。",
+            "cases": [
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "TemporaryLive_AutoConfig": {
+                            "attach": {
+                                "value": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "TemporaryLive_AutoConfig": {
+                            "attach": {
+                                "value": true
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "连续打歌BP": {
+            "type": "select",
+            "label": "每场 BP 消耗",
+            "default_case": "0 BP",
+            "cases": [
+                {
+                    "name": "0 BP",
+                    "pipeline_override": {
+                        "TemporaryLive_BPConfig": {
+                            "attach": {
+                                "value": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "1 BP",
+                    "pipeline_override": {
+                        "TemporaryLive_BPConfig": {
+                            "attach": {
+                                "value": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "2 BP",
+                    "pipeline_override": {
+                        "TemporaryLive_BPConfig": {
+                            "attach": {
+                                "value": 2
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "3 BP",
+                    "pipeline_override": {
+                        "TemporaryLive_BPConfig": {
+                            "attach": {
+                                "value": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "30 BP",
+                    "pipeline_override": {
+                        "TemporaryLive_BPConfig": {
+                            "attach": {
+                                "value": 30
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "连续打歌队伍": {
+            "type": "select",
+            "label": "队伍",
+            "default_case": "当前队伍",
+            "cases": [
+                {
+                    "name": "当前队伍"
+                },
+                {
+                    "name": "按队名选择",
+                    "option": [
+                        "连续打歌队名"
+                    ],
+                    "pipeline_override": {
+                        "TemporaryLive_TeamMode": {
+                            "attach": {
+                                "value": true
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "连续打歌场数": {
+            "type": "input",
+            "label": "连续打歌场数",
+            "inputs": [
+                {
+                    "name": "场数",
+                    "default": "2",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9][0-9]{0,3}$",
+                    "pattern_msg": "请输入1到9999的整数"
+                }
+            ],
+            "pipeline_override": {
+                "TemporaryLive_RoundsConfig": {
+                    "attach": {
+                        "value": "{场数}"
+                    }
+                }
+            }
+        },
+        "连续打歌队名": {
+            "type": "input",
+            "label": "队伍名称",
+            "inputs": [
+                {
+                    "name": "队名",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^.*\\S.*$",
+                    "pattern_msg": "请输入组合选择页显示的队伍名称"
+                }
+            ],
+            "pipeline_override": {
+                "TemporaryLive_TeamNameConfig": {
+                    "attach": {
+                        "value": "{队名}"
+                    }
+                }
+            }
+        },
+        "临时打歌触控方式": {
+            "type": "select",
+            "doc": "快速多点会同时按住同一帧识别到的多个点位；逐键点按会等上一个点按完再点下一个。",
+            "cases": [
+                {
+                    "name": "快速多点",
+                    "pipeline_override": {
+                        "星光演唱会打歌中": {
+                            "custom_action_param": {
+                                "input_mode": "multitouch"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "逐键点按",
+                    "pipeline_override": {
+                        "星光演唱会打歌中": {
+                            "custom_action_param": {
+                                "input_mode": "sequential"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "快速多点"
+        },
         "订单与资源箱管理": {
             "cases": [
                 {
@@ -545,7 +744,7 @@
             ]
         },
         "选择巡演关卡": {
-            "doc": "选择‘前往高级设置手动指定’后高级设置中的指定关卡才会生效",
+            "doc": "选择手动指定后显示关卡输入框，填写01至30的两位数字。",
             "cases": [
                 {
                     "name": "最远未打",
@@ -562,6 +761,10 @@
                 },
                 {
                     "name": "前往高级设置手动指定",
+                    "label": "手动指定关卡",
+                    "option": [
+                        "手动输入巡演关卡"
+                    ],
                     "pipeline_override": {}
                 }
             ]
@@ -1371,7 +1574,7 @@
         "巡演执行次数": {
             "doc": [
                 "完整打完一轮巡演关卡算一次",
-                "选择‘前往高级设置自定义执行次数’后高级设置中的自定义次数才会生效"
+                "选择自定义执行次数后显示输入框，填写正整数。"
             ],
             "cases": [
                 {
@@ -1406,6 +1609,10 @@
                 },
                 {
                     "name": "前往高级设置自定义执行次数",
+                    "label": "自定义执行次数",
+                    "option": [
+                        "手动输入巡演执行次数"
+                    ],
                     "pipeline_override": {
                         "巡演_custom启动_输入": {
                             "enabled": true
@@ -1591,14 +1798,21 @@
                     "pipeline_override": {}
                 }
             ]
-        }
-    },
-    "advanced": {
+        },
         "手动输入巡演执行次数": {
-            "doc": "请输入不带标点符号和空格的纯数字，举例:5",
-            "field": "输入巡演执行次数",
-            "type": "int",
-            "default": "1",
+            "type": "input",
+            "label": "手动输入巡演执行次数",
+            "description": "完整打完一轮巡演关卡算一次。",
+            "inputs": [
+                {
+                    "name": "输入巡演执行次数",
+                    "label": "执行次数",
+                    "default": "1",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9][0-9]*$",
+                    "pattern_msg": "请输入正整数"
+                }
+            ],
             "pipeline_override": {
                 "巡演_custom启动_输入": {
                     "custom_action_param": {
@@ -1608,10 +1822,19 @@
             }
         },
         "手动输入巡演关卡": {
-            "doc": "请输入不带标点符号和空格的二位纯数字，举例:05",
-            "field": "输入巡演关卡(01~30的二位纯数字)",
-            "type": "string",
-            "default": "01",
+            "type": "input",
+            "label": "手动输入巡演关卡",
+            "description": "输入01至30的两位数字，例如05。",
+            "inputs": [
+                {
+                    "name": "输入巡演关卡(01~30的二位纯数字)",
+                    "label": "关卡",
+                    "default": "01",
+                    "pipeline_type": "string",
+                    "verify": "^(?:0[1-9]|[12][0-9]|30)$",
+                    "pattern_msg": "请输入01至30的两位数字"
+                }
+            ],
             "pipeline_override": {
                 "Flag_目标关卡_next": {
                     "template": "TourConcert/巡演{输入巡演关卡(01~30的二位纯数字)}.png"

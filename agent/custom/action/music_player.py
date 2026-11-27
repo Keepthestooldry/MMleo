@@ -1,19 +1,14 @@
 import os
 import json
 import time
-from datetime import datetime
-from PIL import Image
 from utils import logger
 
 from maa.agent.agent_server import AgentServer
 from maa.custom_action import CustomAction
 from maa.context import Context
-
-
-def _reco_hit(context: Context, entry: str, image) -> bool:
-    """maafw v5: run_recognition 未命中也会返回对象，需用 .hit 判断是否命中。"""
-    reco = context.run_recognition(entry, image)
-    return reco is not None and reco.hit
+from .music_points import load_music_points
+from .music_capture import music_capture, MusicCaptureError
+from .music_status import MusicStatus
 
 
 @AgentServer.custom_action("TargetAreaSearchAndSave")
@@ -54,49 +49,131 @@ class   TargetAreaSearchAndSave(CustomAction):
             logger.info(f"写入文件时出错: {e}")
         return CustomAction.RunResult(success=True)
 
+MUSIC_TIMEOUT = 210.0
+TOUCH_HOLD = 0.012
+
+
+def _click_points(controller, targets, stopping):
+    for index, (x, y) in targets:
+        if stopping():
+            return False
+        if not controller.post_click(x, y).wait().succeeded:
+            if stopping():
+                return False
+            raise RuntimeError(f"第{index + 1}个点位点击失败")
+    return not stopping()
+
+
+def _pulse_points(controller, targets, stopping):
+    """一帧的触点先全部按下，再全部抬起；任意失败也尝试清理所有触点。"""
+    pending = []
+    error = None
+    try:
+        for contact, (x, y) in targets:
+            if stopping():
+                return False
+            pending.append(contact)
+            if not controller.post_touch_down(x, y, contact=contact).wait().succeeded:
+                raise RuntimeError(f"第{contact + 1}个触点按下失败")
+        if pending and not stopping():
+            time.sleep(TOUCH_HOLD)
+    finally:
+        for contact in pending:
+            try:
+                if not controller.post_touch_up(contact=contact).wait().succeeded:
+                    # 即使一次抬起失败，也继续清理其他触点，并有限重试该触点。
+                    if not controller.post_touch_up(contact=contact).wait().succeeded:
+                        error = RuntimeError(f"第{contact + 1}个触点抬起失败")
+            except Exception as failure:
+                error = failure
+        if error is not None:
+            raise error
+    return not stopping()
+
+
+def _capture_frame(controller):
+    capture = controller.post_screencap().wait()
+    image = capture.get() if capture.succeeded else None
+    if image is None or getattr(image, "ndim", 0) != 3:
+        raise MusicCaptureError("打歌截图失败，任务已停止")
+    return image
+
+
 @AgentServer.custom_action("MusicPlayer")
-class   MusicPlayer(CustomAction):
-    def run(
-        self,
-        context: Context,
-        argv: CustomAction.RunArg,
-    ) -> CustomAction.RunResult:
-        points=[]
-        with open("local/temp/Easy.json", encoding="utf-8") as f:
-            data = json.load(f)
-        for key in list(data.keys()):
-            points.append(data[key])#points[[]]
-        o_s=time.time()
-        img = context.tasker.controller.post_screencap().wait().get()
-        pause_flag=False
-        end_flag=False         
-        while((time.time()-o_s<210)):
-            img = context.tasker.controller.post_screencap().wait().get()          
-            while(not(pause_flag)): 
-                img = context.tasker.controller.post_screencap().wait().get()#别管，自有它的道理           
-                flag=0
-                for key in points:#注意必须是y,x的顺序，"别问，这就是计算机视觉"                    
-                    if not (img[key[1], key[0]] == [255,255,255]).all():
-                        context.tasker.controller.post_click(key[0],key[1]).wait()
-                        flag+=1
-                if(flag>=3):
-                    if _reco_hit(context, "for_end_concert_success", img) or _reco_hit(context, "for_end_concert_live", img):
-                        end_flag=True   
-                        break
-                    elif _reco_hit(context, "for_end_after_concert_1", img) or _reco_hit(context, "for_end_after_concert_2", img) or context.tasker.stopping:
-                        end_flag=True   
-                        break
-                    elif _reco_hit(context, "for_pause_in_concert", img):#还要加中途终止和回到打歌界面的识别
-                        pause_flag=True
-                        break
-            if not _reco_hit(context, "for_pause_in_concert", img):pause_flag=False
-            if _reco_hit(context, "for_stop_in_concert", img):break#因为识别速度过快，所以中途停止界面一定会被识别到（除非通过脚本发送快过截图时间的操作）
-            elif _reco_hit(context, "ConfirmConcert", img):break#外层堆再多延迟也是应该的，这就是中途暂停的代价
-            elif(context.tasker.stopping):break
-            if end_flag:break            
-           #超过合理时间必须强制结束，及时释放资源，同时得再加入错误识别，即为什么会停止这么久，如果只是暂停就一直暂停（这是不合理行为，不做判定），如果是在打歌画面却不动，直接引入画面判断——>成功就强制结束/重启es2
-        return CustomAction.RunResult(success=True)
+class MusicPlayer(CustomAction):
+    def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
+        try:
+            params = json.loads(argv.custom_action_param or "{}")
+            mode = params.get("input_mode", "multitouch") if isinstance(params, dict) else "multitouch"
+            if mode not in ("sequential", "multitouch"):
+                raise ValueError(f"未知的打歌触控方式：{mode}")
+            controller = context.tasker.controller
+            with music_capture(controller, os.getcwd()) as capture:
+                if capture is not controller:
+                    logger.info("打歌已启用独立雷电快速截图，界面设备刷新不会改回普通ADB截图")
+                return CustomAction.RunResult(success=self._play(context, capture, controller, mode))
+        except Exception as error:
+            logger.error(f"打歌已停止：{error}")
+            return CustomAction.RunResult(success=False)
 
-       
+    def _play(self, context, capture_controller, controller, mode):
+        if context.tasker.stopping:
+            return False
+        image = _capture_frame(capture_controller)
+        shape = image.shape
+        points, initialized = load_music_points(os.getcwd(), (shape[1], shape[0]))
+        if initialized:
+            logger.info("首次运行已初始化1280×720默认七点坐标；点位不准时请执行“检测打歌点位”")
+        mode_name = "逐键点按" if mode == "sequential" else "快速多点"
+        logger.info(f"打歌触控方式：{mode_name}；暂停和结束状态由后台进程识别")
+        # Win32的contact是鼠标键，不能作为七个手指使用。
+        multitouch = getattr(controller, "info", {}).get("type") != "win32"
+        deadline = time.monotonic() + MUSIC_TIMEOUT
 
+        def stopping():
+            return context.tasker.stopping or time.monotonic() >= deadline
 
+        captures = batches = 0
+        capture_seconds = batch_seconds = 0.0
+        with MusicStatus(context, os.getcwd(), shape) as status:
+            try:
+                while not stopping():
+                    state = status.observe(image)
+                    if state == "ended":
+                        return True
+                    if state == "playing":
+                        targets = [(i, point) for i, point in enumerate(points)
+                                   if not (image[point[1], point[0]] == [255, 255, 255]).all()]
+                        if targets:
+                            start = time.monotonic()
+                            if mode == "sequential":
+                                if not _click_points(controller, targets, stopping):
+                                    return False
+                            else:
+                                groups = [targets] if multitouch else [[(0, point)] for _, point in targets]
+                                for group in groups:
+                                    if not _pulse_points(controller, group, stopping):
+                                        return False
+                            batches += 1
+                            batch_seconds += time.monotonic() - start
+                        else:
+                            time.sleep(0.002)
+                    else:
+                        # 首帧状态未确认或处于暂停时，继续送最新截图但不发送触控。
+                        time.sleep(0.02)
+                    if stopping():
+                        return False
+                    start = time.monotonic()
+                    image = _capture_frame(capture_controller)
+                    capture_seconds += time.monotonic() - start
+                    captures += 1
+                    if image.shape != shape:
+                        raise MusicCaptureError("打歌过程中截图尺寸改变，请重新校准")
+                if not context.tasker.stopping:
+                    logger.error("打歌超过210秒，已停止并释放触点")
+                return False
+            finally:
+                logger.info("打歌性能：截图平均{:.1f}ms（{}帧），触控批次平均{:.1f}ms（{}批），"
+                            "后台状态检查{}次、最长{:.1f}ms".format(
+                    1000 * capture_seconds / max(1, captures), captures,
+                    1000 * batch_seconds / max(1, batches), batches, status.scans, status.max_scan_ms))

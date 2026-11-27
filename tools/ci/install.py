@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import sys
 import json
+import platform
 
 import os
 import sys
@@ -19,13 +20,15 @@ version = len(sys.argv) > 1 and sys.argv[1] or "v0.0.1"
 
 
 def install_deps():
+    arch = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x64"
+    os_name = "win" if sys.platform.startswith("win") else "osx" if sys.platform == "darwin" else "linux"
+    native_path = install_path / "runtimes" / f"{os_name}-{arch}" / "native"
     shutil.copytree(
         working_dir / "deps" / "bin",
-        install_path,
+        native_path,
         ignore=shutil.ignore_patterns(
             "*MaaDbgControlUnit*",
             "*MaaThriftControlUnit*",
-            "*MaaWin32ControlUnit*",
             "*MaaRpc*",
             "*MaaHttp*",
         ),
@@ -33,7 +36,7 @@ def install_deps():
     )
     shutil.copytree(
         working_dir / "deps" / "share" / "MaaAgentBinary",
-        install_path / "MaaAgentBinary",
+        install_path / "libs" / "MaaAgentBinary",
         dirs_exist_ok=True,
     )
 

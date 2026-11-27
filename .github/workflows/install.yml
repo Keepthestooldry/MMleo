@@ -20,8 +20,8 @@ on:
   workflow_dispatch:
 
 env:
-  MaaFw_tag: v5.6.0
-  MFA_tag: v2.6.7
+  MaaFw_tag: v5.14.3
+  MFA_tag: v2.16.4
   app_name: MMleo
 
 permissions:
@@ -166,7 +166,7 @@ jobs:
         id: download_mfa
         uses: robinraju/release-downloader@v1  
         with:
-          repository: SweetSmellFox/MFAAvalonia
+          repository: MaaXYZ/MFAAvalonia
           fileName: "MFAAvalonia-*-win-${{ matrix.arch == 'x86_64' && 'x64' || 'arm64' }}*"
           # preRelease: true #指定预发布版用，正式版时去掉
           tag: "${{ env.MFA_tag }}"
@@ -207,11 +207,8 @@ jobs:
         shell: bash
         run: |
           cp logo.ico install/logo.ico
-          # MFAAvalonia v2.6.7 起 Assets 改为编译期嵌入（AvaloniaResource），发布包不再有物理 Assets/ 目录，
-          # 仅在目录存在时覆盖图标，避免目录缺失导致本步骤失败
-          if [ -d install/Assets ]; then
-            cp logo.ico install/Assets/logo.ico
-          fi
+          mkdir -p install/Assets
+          cp logo.ico install/Assets/logo.ico
 
       - name: Packing Launcher
         working-directory: launcher
@@ -313,7 +310,7 @@ jobs:
         id: download_mfa
         uses: robinraju/release-downloader@v1
         with:
-          repository: SweetSmellFox/MFAAvalonia
+          repository: MaaXYZ/MFAAvalonia
           fileName: "MFAAvalonia-*-linux-${{ matrix.arch == 'x86_64' && 'x64' || 'arm64' }}*"
           tag: "${{ env.MFA_tag }}"
           out-file-path: "MFA"
@@ -379,7 +376,7 @@ jobs:
         id: download_mfa
         uses: robinraju/release-downloader@v1
         with:
-          repository: SweetSmellFox/MFAAvalonia
+          repository: MaaXYZ/MFAAvalonia
           fileName: "MFAAvalonia-*-osx-${{ matrix.arch == 'x86_64' && 'x64' || 'arm64' }}*"
           tag: "${{ env.MFA_tag }}"
           out-file-path: "MFA"
