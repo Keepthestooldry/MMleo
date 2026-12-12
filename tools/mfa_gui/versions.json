@@ -1,0 +1,8 @@
+{
+  "upstream_tag": "v2.16.4",
+  "upstream_commit": "edfb87ac7a049a50b7921658cc206265c8b9e4e5",
+  "source_archive_sha256": "4451efe9bd99c836c683354c6d3f9dbf5ddb25cc2e18f3b7c117730222452746",
+  "sdk_version": "10.0.404",
+  "sdk_sha512": "330ddd2665b43cd2e428216a0d8ea1ac7bb19b5434fdc530e62010dc3b52823a620bf95489d628e1ed6f5122401793ee4887cca4a019122361a1231497f632ee",
+  "platform_verified": "win-x64"
+}

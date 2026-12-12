@@ -4,6 +4,7 @@ from .composite_game_mini import *
 from .count import *
 from .tour_concert import *
 from .daily_task import *
+from .auto_recruit import AutoRecruit
 from .music_repeat import MusicRepeat
 __all__=[
     "TargetAreaSearchAndSave",
@@ -13,5 +14,6 @@ __all__=[
     "CountTask",
     "TourConcert",
     "DailyTask",
+    "AutoRecruit",
     "MusicRepeat"
 ]

@@ -101,13 +101,14 @@ def _capture_frame(controller):
 
 @AgentServer.custom_action("MusicPlayer")
 class MusicPlayer(CustomAction):
-    def run(self, context: Context, argv: CustomAction.RunArg) -> CustomAction.RunResult:
+    def run(self, context: Context, argv: CustomAction.RunArg, *, controller=None) -> CustomAction.RunResult:
         try:
             params = json.loads(argv.custom_action_param or "{}")
             mode = params.get("input_mode", "multitouch") if isinstance(params, dict) else "multitouch"
             if mode not in ("sequential", "multitouch"):
                 raise ValueError(f"未知的打歌触控方式：{mode}")
-            controller = context.tasker.controller
+            if controller is None:
+                controller = context.tasker.controller
             with music_capture(controller, os.getcwd()) as capture:
                 if capture is not controller:
                     logger.info("打歌已启用独立雷电快速截图，界面设备刷新不会改回普通ADB截图")

@@ -45,6 +45,15 @@
     },
     "task": [
         {
+            "name": "自动海选招募",
+            "entry": "Entry_AutoRecruit",
+            "doc": "支持从主页、招募页、结果页、海选确认框、TOUCH SCREEN或SKIP接续。先检测当前节点，已有结果/演出不计入新轮数。仅使用海选招募券，券不足停止且不自动降档；结束时保留结果页。",
+            "option": [
+                "海选抽取方式",
+                "海选停止方式"
+            ]
+        },
+        {
             "name": "启动游戏",
             "entry": "Entry_StartUP"
         },
@@ -172,17 +181,31 @@
         },
         {
             "name": "临时打歌",
-            "doc": "单场模式从打歌界面启动。普通演唱会可启用连续打歌，并指定场数、游戏内自动、BP和队伍。",
+            "doc": "从游戏内的打歌界面开始，只打一场。",
             "entry": "星光演唱会打歌中",
-            "option": [
-                "临时打歌触控方式",
-                "临时打歌模式"
-            ],
+            "option": ["临时打歌触控方式"],
             "pipeline_override": {
                 "星光演唱会打歌中": {
                     "next": []
                 }
             }
+        },
+        {
+            "name": "连续演唱会",
+            "doc": "从主页、目录或演唱会界面接续当前高亮歌曲。可设置场数、自动开关、BP、难度和队伍。",
+            "entry": "Entry_ContinuousConcert",
+            "option": [
+                "连续打歌场数",
+                "达到活动目标PT后停止",
+                "游戏内自动打歌",
+                "连续打歌BP",
+                "自动下载演唱会资源",
+                "BP 不足时自动回复",
+                "连续打歌难度",
+                "连续打歌队伍",
+                "连续演唱会触控方式"
+            ],
+            "default_check": false
         },
         {
             "name": "合奏演唱会",
@@ -238,40 +261,16 @@
         }
     ],
     "option": {
-        "临时打歌模式": {
-            "type": "select",
-            "default_case": "只打一场",
-            "cases": [
-                {
-                    "name": "只打一场"
-                },
-                {
-                    "name": "连续打歌",
-                    "option": [
-                        "连续打歌场数",
-                        "游戏内自动打歌",
-                        "连续打歌BP",
-                        "连续打歌队伍"
-                    ],
-                    "pipeline_override": {
-                        "星光演唱会打歌中": {
-                            "recognition": "DirectHit",
-                            "custom_action": "MusicRepeat"
-                        }
-                    }
-                }
-            ]
-        },
         "游戏内自动打歌": {
             "type": "switch",
             "label": "游戏内自动打歌",
             "default_case": "No",
-            "description": "打开时使用游戏的自动演出，关闭时使用所选临时打歌触控方式。",
+            "description": "打开时使用游戏的自动演出，关闭时按「连续演唱会触控方式」操作。",
             "cases": [
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "TemporaryLive_AutoConfig": {
+                        "ContinuousConcert_AutoConfig": {
                             "attach": {
                                 "value": false
                             }
@@ -281,7 +280,7 @@
                 {
                     "name": "Yes",
                     "pipeline_override": {
-                        "TemporaryLive_AutoConfig": {
+                        "ContinuousConcert_AutoConfig": {
                             "attach": {
                                 "value": true
                             }
@@ -298,7 +297,7 @@
                 {
                     "name": "0 BP",
                     "pipeline_override": {
-                        "TemporaryLive_BPConfig": {
+                        "ContinuousConcert_BPConfig": {
                             "attach": {
                                 "value": 0
                             }
@@ -308,7 +307,7 @@
                 {
                     "name": "1 BP",
                     "pipeline_override": {
-                        "TemporaryLive_BPConfig": {
+                        "ContinuousConcert_BPConfig": {
                             "attach": {
                                 "value": 1
                             }
@@ -318,7 +317,7 @@
                 {
                     "name": "2 BP",
                     "pipeline_override": {
-                        "TemporaryLive_BPConfig": {
+                        "ContinuousConcert_BPConfig": {
                             "attach": {
                                 "value": 2
                             }
@@ -328,7 +327,7 @@
                 {
                     "name": "3 BP",
                     "pipeline_override": {
-                        "TemporaryLive_BPConfig": {
+                        "ContinuousConcert_BPConfig": {
                             "attach": {
                                 "value": 3
                             }
@@ -336,11 +335,145 @@
                     }
                 },
                 {
+                    "name": "6 BP",
+                    "pipeline_override": {
+                        "ContinuousConcert_BPConfig": {
+                            "attach": {
+                                "value": 6
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "10 BP",
+                    "pipeline_override": {
+                        "ContinuousConcert_BPConfig": {
+                            "attach": {
+                                "value": 10
+                            }
+                        }
+                    }
+                },
+                {
                     "name": "30 BP",
                     "pipeline_override": {
-                        "TemporaryLive_BPConfig": {
+                        "ContinuousConcert_BPConfig": {
                             "attach": {
                                 "value": 30
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "BP 不足时自动回复": {
+            "type": "switch",
+            "default_case": "No",
+            "description": "BP 不足时按确认框的消耗补到每场设置的 BP，再开始演唱会。",
+            "cases": [
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ContinuousConcert_BPRecoveryConfig": {
+                            "attach": {
+                                "value": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "ContinuousConcert_BPRecoveryConfig": {
+                            "attach": {
+                                "value": true
+                            }
+                        }
+                    },
+                    "option": [
+                        "允许使用钻石回复"
+                    ]
+                }
+            ]
+        },
+        "允许使用钻石回复": {
+            "type": "switch",
+            "default_case": "No",
+            "description": "允许游戏用钻石回复，或同时消耗道具和钻石。每次按游戏确认框显示的数量消费。",
+            "cases": [
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ContinuousConcert_BPRecoveryDiamondsConfig": {
+                            "attach": {
+                                "value": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "ContinuousConcert_BPRecoveryDiamondsConfig": {
+                            "attach": {
+                                "value": true
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "连续打歌难度": {
+            "type": "select",
+            "default_case": "保持当前",
+            "description": "指定后在选曲页选难度，并在组合选择页确认。保持当前时沿用游戏中已选难度。",
+            "cases": [
+                {
+                    "name": "保持当前",
+                    "pipeline_override": {
+                        "ContinuousConcert_DifficultyConfig": {
+                            "attach": {
+                                "value": ""
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "简单",
+                    "pipeline_override": {
+                        "ContinuousConcert_DifficultyConfig": {
+                            "attach": {
+                                "value": "简单"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "普通",
+                    "pipeline_override": {
+                        "ContinuousConcert_DifficultyConfig": {
+                            "attach": {
+                                "value": "普通"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "困难",
+                    "pipeline_override": {
+                        "ContinuousConcert_DifficultyConfig": {
+                            "attach": {
+                                "value": "困难"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "专家",
+                    "pipeline_override": {
+                        "ContinuousConcert_DifficultyConfig": {
+                            "attach": {
+                                "value": "专家"
                             }
                         }
                     }
@@ -361,7 +494,7 @@
                         "连续打歌队名"
                     ],
                     "pipeline_override": {
-                        "TemporaryLive_TeamMode": {
+                        "ContinuousConcert_TeamMode": {
                             "attach": {
                                 "value": true
                             }
@@ -369,6 +502,62 @@
                     }
                 }
             ]
+        },
+        "自动下载演唱会资源": {
+            "type": "switch",
+            "description": "开启后点一次资源下载弹窗右侧的「好的」，等待下载完成。关闭时暂停在弹窗，等你手动确认。",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ContinuousConcert_AutoDownloadConfig": { "attach": { "value": false } }
+                    }
+                },
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "ContinuousConcert_AutoDownloadConfig": { "attach": { "value": true } }
+                    }
+                }
+            ]
+        },
+        "达到活动目标PT后停止": {
+            "type": "switch",
+            "label": "达到活动目标 PT 后停止",
+            "description": "活动结算页显示的累计活动积分达到或超过目标时，完成本场结算后停止。设定场数仍可提前结束。",
+            "default_case": "No",
+            "cases": [
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "ContinuousConcert_EventPtGoalEnabled": { "attach": { "value": false } }
+                    }
+                },
+                {
+                    "name": "Yes",
+                    "option": ["连续演唱会活动目标PT"],
+                    "pipeline_override": {
+                        "ContinuousConcert_EventPtGoalEnabled": { "attach": { "value": true } }
+                    }
+                }
+            ]
+        },
+        "连续演唱会活动目标PT": {
+            "type": "input",
+            "label": "目标累计活动 PT",
+            "inputs": [
+                {
+                    "name": "目标PT",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^[1-9][0-9]{0,11}$",
+                    "pattern_msg": "请输入至多12位的正整数，不带千位分隔符"
+                }
+            ],
+            "pipeline_override": {
+                "ContinuousConcert_EventPtGoal": { "attach": { "value": "{目标PT}" } }
+            }
         },
         "连续打歌场数": {
             "type": "input",
@@ -383,7 +572,7 @@
                 }
             ],
             "pipeline_override": {
-                "TemporaryLive_RoundsConfig": {
+                "ContinuousConcert_RoundsConfig": {
                     "attach": {
                         "value": "{场数}"
                     }
@@ -403,7 +592,7 @@
                 }
             ],
             "pipeline_override": {
-                "TemporaryLive_TeamNameConfig": {
+                "ContinuousConcert_TeamNameConfig": {
                     "attach": {
                         "value": "{队名}"
                     }
@@ -418,9 +607,7 @@
                     "name": "快速多点",
                     "pipeline_override": {
                         "星光演唱会打歌中": {
-                            "custom_action_param": {
-                                "input_mode": "multitouch"
-                            }
+                            "custom_action_param": { "input_mode": "multitouch" }
                         }
                     }
                 },
@@ -428,14 +615,100 @@
                     "name": "逐键点按",
                     "pipeline_override": {
                         "星光演唱会打歌中": {
-                            "custom_action_param": {
-                                "input_mode": "sequential"
-                            }
+                            "custom_action_param": { "input_mode": "sequential" }
                         }
                     }
                 }
             ],
             "default_case": "快速多点"
+        },
+        "连续演唱会触控方式": {
+            "type": "select",
+            "doc": "快速多点会同时按住同一帧识别到的多个点位；逐键点按会等上一个点按完再点下一个。",
+            "cases": [
+                {
+                    "name": "快速多点",
+                    "pipeline_override": {
+                        "Entry_ContinuousConcert": {
+                            "custom_action_param": { "input_mode": "multitouch" }
+                        }
+                    }
+                },
+                {
+                    "name": "逐键点按",
+                    "pipeline_override": {
+                        "Entry_ContinuousConcert": {
+                            "custom_action_param": { "input_mode": "sequential" }
+                        }
+                    }
+                }
+            ],
+            "default_case": "快速多点"
+        },
+        "海选抽取方式": {
+            "doc": "三选一。每次确认前校验海选招募券、抽取数量及票券前后差值。",
+            "cases": [
+                {
+                    "name": "单抽",
+                    "pipeline_override": {
+                        "AutoRecruit_BatchConfig": {
+                            "attach": {
+                                "value": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "10连",
+                    "pipeline_override": {
+                        "AutoRecruit_BatchConfig": {
+                            "attach": {
+                                "value": 10
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "100连",
+                    "pipeline_override": {
+                        "AutoRecruit_BatchConfig": {
+                            "attach": {
+                                "value": 100
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "单抽"
+        },
+        "海选停止方式": {
+            "doc": "选择指定轮数时显示轮数输入；抽至票券不足时隐藏。剩余券少于所选档位就停止，不自动降档。",
+            "cases": [
+                {
+                    "name": "指定轮数",
+                    "pipeline_override": {
+                        "AutoRecruit_ModeConfig": {
+                            "attach": {
+                                "value": "rounds"
+                            }
+                        }
+                    },
+                    "option": [
+                        "海选招募轮数"
+                    ]
+                },
+                {
+                    "name": "抽至票券不足",
+                    "pipeline_override": {
+                        "AutoRecruit_ModeConfig": {
+                            "attach": {
+                                "value": "tickets"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "指定轮数"
         },
         "订单与资源箱管理": {
             "cases": [
@@ -762,9 +1035,7 @@
                 {
                     "name": "前往高级设置手动指定",
                     "label": "手动指定关卡",
-                    "option": [
-                        "手动输入巡演关卡"
-                    ],
+                    "option": ["手动输入巡演关卡"],
                     "pipeline_override": {}
                 }
             ]
@@ -1610,9 +1881,7 @@
                 {
                     "name": "前往高级设置自定义执行次数",
                     "label": "自定义执行次数",
-                    "option": [
-                        "手动输入巡演执行次数"
-                    ],
+                    "option": ["手动输入巡演执行次数"],
                     "pipeline_override": {
                         "巡演_custom启动_输入": {
                             "enabled": true
@@ -1799,20 +2068,40 @@
                 }
             ]
         },
+        "海选招募轮数": {
+            "type": "input",
+            "label": "海选招募轮数",
+            "description": "1轮是所选档位的一次招募，例如100连执行10轮，共1000抽。",
+            "inputs": [
+                {
+                    "name": "海选轮数",
+                    "label": "轮数",
+                    "default": "1",
+                    "pipeline_type": "int",
+                    "verify": "^(?:[1-9][0-9]{0,4}|100000)$",
+                    "pattern_msg": "请输入1至100000的整数"
+                }
+            ],
+            "pipeline_override": {
+                "AutoRecruit_RoundsConfig": {
+                    "attach": {
+                        "value": "{海选轮数}"
+                    }
+                }
+            }
+        },
         "手动输入巡演执行次数": {
             "type": "input",
             "label": "手动输入巡演执行次数",
             "description": "完整打完一轮巡演关卡算一次。",
-            "inputs": [
-                {
-                    "name": "输入巡演执行次数",
-                    "label": "执行次数",
-                    "default": "1",
-                    "pipeline_type": "int",
-                    "verify": "^[1-9][0-9]*$",
-                    "pattern_msg": "请输入正整数"
-                }
-            ],
+            "inputs": [{
+                "name": "输入巡演执行次数",
+                "label": "执行次数",
+                "default": "1",
+                "pipeline_type": "int",
+                "verify": "^[1-9][0-9]*$",
+                "pattern_msg": "请输入正整数"
+            }],
             "pipeline_override": {
                 "巡演_custom启动_输入": {
                     "custom_action_param": {
@@ -1825,16 +2114,14 @@
             "type": "input",
             "label": "手动输入巡演关卡",
             "description": "输入01至30的两位数字，例如05。",
-            "inputs": [
-                {
-                    "name": "输入巡演关卡(01~30的二位纯数字)",
-                    "label": "关卡",
-                    "default": "01",
-                    "pipeline_type": "string",
-                    "verify": "^(?:0[1-9]|[12][0-9]|30)$",
-                    "pattern_msg": "请输入01至30的两位数字"
-                }
-            ],
+            "inputs": [{
+                "name": "输入巡演关卡(01~30的二位纯数字)",
+                "label": "关卡",
+                "default": "01",
+                "pipeline_type": "string",
+                "verify": "^(?:0[1-9]|[12][0-9]|30)$",
+                "pattern_msg": "请输入01至30的两位数字"
+            }],
             "pipeline_override": {
                 "Flag_目标关卡_next": {
                     "template": "TourConcert/巡演{输入巡演关卡(01~30的二位纯数字)}.png"

@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 from types import SimpleNamespace as NS
+from PIL import Image, ImageDraw, ImageFont
 import unittest
 from unittest.mock import patch
 import importlib
@@ -423,7 +424,8 @@ def verify_agent(package, source_agent=False):
         shutil.copytree(package / "resource/base/model/ocr", fixture / "resource/base/model/ocr")
         resource = Resource()
         resource.use_cpu()
-        assert resource.post_bundle(package / "resource/base").wait().succeeded
+        resource_root = (ROOT / "assets" if source_agent else package) / "resource/base"
+        assert resource.post_bundle(resource_root).wait().succeeded
         client = AgentClient.create_tcp(0)
         client.set_timeout(5000)
         assert client.bind(resource)
@@ -441,6 +443,7 @@ def verify_agent(package, source_agent=False):
                         self.clicks = []
                         self.pending_touch = {}
                         self.timeline = None
+                        self.on_click = None
                         self.down_times = []
                         self.input_events = []
                         super().__init__()
@@ -453,7 +456,7 @@ def verify_agent(package, source_agent=False):
                     def click(self, x, y):
                         self.input_events.append(("click", 0))
                         self.clicks.append([x, y])
-                        return True
+                        return self.on_click(x, y) if self.on_click else True
                     def touch_down(self, contact, x, y, pressure):
                         self.pending_touch[contact] = (x, y)
                         self.down_times.append(time.monotonic())
@@ -461,8 +464,9 @@ def verify_agent(package, source_agent=False):
                         return True
                     def touch_up(self, contact):
                         self.input_events.append(("up", contact))
-                        self.clicks.append(list(self.pending_touch.pop(contact)))
-                        return True
+                        point = self.pending_touch.pop(contact)
+                        self.clicks.append(list(point))
+                        return self.on_click(*point) if self.on_click else True
                     def swipe(self, *args): return False
                     def start_app(self, *args): return False
                     def stop_app(self, *args): return False
@@ -584,6 +588,53 @@ def verify_agent(package, source_agent=False):
                     "active_phase_p95_gap_ms": round(gaps[int(0.95 * (len(gaps) - 1))], 1),
                     "status_scans": int(matches[-2][0]), "max_status_scan_ms": float(matches[-2][1]),
                 }
+
+                # 用真实 Agent 执行连续任务，覆盖演奏结束后第一次截图与结算触控。
+                active = Image.new("RGB", (1280, 720), "white")
+                font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 26)
+                ImageDraw.Draw(active).text((22, 23), "CLEAR", font=font, fill="black")
+                active.putpixel((0, 0), (0, 0, 0))
+                active.putpixel(tuple(clicks[0]), (0, 0, 0))
+                pages = {"playing": np.asarray(active)[:, :, ::-1].copy()}
+                paths = {name: ROOT / f".local/music_repeat_samples/{name}.png" for name in ("p1", "p2", "p5")}
+                paths["event_pt"] = ROOT / "参考图/活动pt结算页.png"
+                for name, path in paths.items():
+                    with Image.open(path) as image:
+                        pixels = np.asarray(image.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS))
+                        pages[name] = pixels[:, :, ::-1].copy()
+                pages["p1"][0, 0] = 255
+                page = "playing"
+                transitions = {"p1": "p2", "p2": "event_pt", "event_pt": "p5"}
+                settlement_clicks = []
+                controller.clicks.clear()
+
+                def concert_screen():
+                    nonlocal page
+                    if page == "playing" and controller.clicks:
+                        page = "p1"
+                    return pages[page].copy()
+
+                def next_settlement(x, y):
+                    nonlocal page
+                    # 播放中的点按先触发得分帧，结算按钮才会推进页面。
+                    if page == "playing" or x < 1000 or y < 590:
+                        return True
+                    assert page in transitions and 1000 <= x <= 1250 and 590 <= y <= 685, (page, x, y)
+                    settlement_clicks.append(page)
+                    page = transitions[page]
+                    return True
+
+                controller.timeline, controller.on_click = concert_screen, next_settlement
+                continuous_entry = next(task["entry"] for task in interface["task"] if task["name"] == "连续演唱会")
+                concert_override = {
+                    "for_end_concert_success": pipeline["for_end_concert_success"],
+                    "ContinuousConcert_EventPtGoalEnabled": {"attach": {"value": True}},
+                    "ContinuousConcert_EventPtGoal": {"attach": {"value": "2009788"}},
+                }
+                assert run_case(concert_override, continuous_entry, timeout=25), (page, settlement_clicks)
+                assert settlement_clicks == ["p1", "p2", "event_pt"] and page == "p5"
+                assert not controller.pending_touch
+                status_report["continuous_settlement_clicks"] = settlement_clicks
             finally:
                 client.disconnect()
                 try:
