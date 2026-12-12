@@ -1,0 +1,269 @@
+{
+    "reference_size": [
+        1280,
+        720
+    ],
+    "source": "user screenshots",
+    "crops": {
+        "home_entry": {
+            "source": "image1.png",
+            "source_sha256": "cef9b209e5b2c47e880666b4cd41ecf09cdb9985356ab68b4ca1435ef9a89282",
+            "box": [
+                951,
+                568,
+                1064,
+                689
+            ],
+            "image": "AutoRecruit/home_entry.png",
+            "sha256": "8685d26df40ee641560e27b8e46f4f5e300d3133c8be5a6b14cd678ebb7e8f20",
+            "green_mask": false
+        },
+        "menu_panel": {
+            "source": "image12.png",
+            "source_sha256": "951a2db7e6d03a19be59df1ecc7697d4c8f3dee2891846a2e7500fa9de8794ad",
+            "box": [
+                605,
+                239,
+                695,
+                328
+            ],
+            "image": "AutoRecruit/menu_panel.png",
+            "sha256": "2d3e04f6c40f42bd323446faafcc913eb8335184b9869d075bbba63ab97e2f57",
+            "green_mask": false
+        },
+        "menu_scout": {
+            "source": "image12.png",
+            "source_sha256": "951a2db7e6d03a19be59df1ecc7697d4c8f3dee2891846a2e7500fa9de8794ad",
+            "box": [
+                945,
+                632,
+                1054,
+                683
+            ],
+            "image": "AutoRecruit/menu_scout.png",
+            "sha256": "3978fc088c3a71ef3ad0d258b57da89a5c8193ef371206e492fc5a08866f6409",
+            "green_mask": false
+        },
+        "lobby": {
+            "source": "image2.png",
+            "source_sha256": "bdd7f532aaaa45b324114874fc61d383f79a87615335dfc035ce8f4e5afab067",
+            "box": [
+                945,
+                36,
+                1073,
+                70
+            ],
+            "image": "AutoRecruit/lobby.png",
+            "sha256": "f17f11c8a1e0f02dd4bb1995e4630e5d3e0ddd025c8ca409740a5dc961a029d5",
+            "green_mask": false
+        },
+        "banner": {
+            "source": "image2.png",
+            "source_sha256": "bdd7f532aaaa45b324114874fc61d383f79a87615335dfc035ce8f4e5afab067",
+            "box": [
+                49,
+                552,
+                177,
+                592
+            ],
+            "image": "AutoRecruit/banner.png",
+            "sha256": "6e6e90b5164d66faa5a7fc20f4c3b0e541eacdea90c7cca557c194d831b2b690",
+            "green_mask": false
+        },
+        "banner_selected": {
+            "source": "image3.png",
+            "source_sha256": "d6b54d3383effbe89c2288f9bb8755b89d8d76d9863c5e8bc663c51f540ad407",
+            "box": [
+                48,
+                358,
+                178,
+                400
+            ],
+            "image": "AutoRecruit/banner_selected.png",
+            "sha256": "32efea1ac76b0cc0f2cecaed4e34ff2650c7b806dd7a17ac94e290bed5222e63",
+            "green_mask": false
+        },
+        "pool_title": {
+            "source": "image3.png",
+            "source_sha256": "d6b54d3383effbe89c2288f9bb8755b89d8d76d9863c5e8bc663c51f540ad407",
+            "box": [
+                787,
+                186,
+                1056,
+                263
+            ],
+            "image": "AutoRecruit/pool_title.png",
+            "sha256": "5c478dd5e7b5ff51bbaf44a56e1bff6c0b183e8e539d16cf9cca131dc032c3bd",
+            "green_mask": false
+        },
+        "pool_ticket": {
+            "source": "image3.png",
+            "source_sha256": "d6b54d3383effbe89c2288f9bb8755b89d8d76d9863c5e8bc663c51f540ad407",
+            "box": [
+                535,
+                37,
+                569,
+                64
+            ],
+            "image": "AutoRecruit/pool_ticket.png",
+            "sha256": "e199f0b5fa4f49436056887f61fd7e07d3b5c8c132e1dbd3c6ff93ee0af1fe9e",
+            "green_mask": false
+        },
+        "result_ticket": {
+            "source": "image6.png",
+            "source_sha256": "8e3b03166e0afae1c1d002d2fa17e23ab5e60f2aa5d4a5eb2323109edd5530f9",
+            "box": [
+                849,
+                37,
+                886,
+                65
+            ],
+            "image": "AutoRecruit/result_ticket.png",
+            "sha256": "d636eeff6a106de7196b233591a3c57e0f910f7906e4df6d93fd507f936096bc",
+            "green_mask": false
+        },
+        "pull1": {
+            "source": "image3.png",
+            "source_sha256": "d6b54d3383effbe89c2288f9bb8755b89d8d76d9863c5e8bc663c51f540ad407",
+            "box": [
+                695,
+                545,
+                874,
+                678
+            ],
+            "image": "AutoRecruit/pull1.png",
+            "sha256": "178c8097ad80c865277f082954663d460f66b63e947d469087a4bf1ade49ba31",
+            "green_mask": false
+        },
+        "pull10": {
+            "source": "image3.png",
+            "source_sha256": "d6b54d3383effbe89c2288f9bb8755b89d8d76d9863c5e8bc663c51f540ad407",
+            "box": [
+                887,
+                545,
+                1066,
+                678
+            ],
+            "image": "AutoRecruit/pull10.png",
+            "sha256": "9e749b0b8483eb7f84160d5c9604bc1f67fc8bc45f14b0b100ab0097f864d764",
+            "green_mask": false
+        },
+        "pull100": {
+            "source": "image3.png",
+            "source_sha256": "d6b54d3383effbe89c2288f9bb8755b89d8d76d9863c5e8bc663c51f540ad407",
+            "box": [
+                1079,
+                545,
+                1258,
+                678
+            ],
+            "image": "AutoRecruit/pull100.png",
+            "sha256": "98d13a0c4eb77446d87aab7b3564180262b355abac4afdd5754c4a01e0152f06",
+            "green_mask": false
+        },
+        "confirm_title": {
+            "source": "image4.png",
+            "source_sha256": "7ab66b1d78bac414035ee03bee4002956c984170d6353b6a9fe6c9c02f4837c9",
+            "box": [
+                573,
+                94,
+                708,
+                130
+            ],
+            "image": "AutoRecruit/confirm_title.png",
+            "sha256": "8873ba848801c2cbe2aca8977f30cd75471846721e4ca9d2935ebb5898758c03",
+            "green_mask": false
+        },
+        "confirm_ok": {
+            "source": "image4.png",
+            "source_sha256": "7ab66b1d78bac414035ee03bee4002956c984170d6353b6a9fe6c9c02f4837c9",
+            "box": [
+                655,
+                533,
+                838,
+                605
+            ],
+            "image": "AutoRecruit/confirm_ok.png",
+            "sha256": "e0795d181c3646e5ebd73652e2dd7b8ce825f224eb863eec862babf342cc0026",
+            "green_mask": false
+        },
+        "cancel": {
+            "source": "image4.png",
+            "source_sha256": "7ab66b1d78bac414035ee03bee4002956c984170d6353b6a9fe6c9c02f4837c9",
+            "box": [
+                440,
+                533,
+                625,
+                605
+            ],
+            "image": "AutoRecruit/cancel.png",
+            "sha256": "fb35a6cd98a21e4810742b0045d6094401efbae989679d67e2b222cf41673a10",
+            "green_mask": false
+        },
+        "touch": {
+            "source": "image5.png",
+            "source_sha256": "3bde530740545119fd5f145b38a599682dc0e69138a94b01b9ab9009e0fd6aa2",
+            "box": [
+                307,
+                327,
+                969,
+                394
+            ],
+            "image": "AutoRecruit/touch.png",
+            "sha256": "875889987f531fcd61ed253d1cbd1ead2e5082f577b0d15cfa8bd44efe8fc72e",
+            "green_mask": false
+        },
+        "skip": {
+            "source": "image8.png",
+            "source_sha256": "a8a24365074b7a7f8cdf9e6ba699c8f259fee6277b53498342bac94352496510",
+            "box": [
+                1100,
+                23,
+                1248,
+                61
+            ],
+            "image": "AutoRecruit/skip.png",
+            "sha256": "81fc69f16f483dea95c644569560c3e50a501a9afb724d4fb8bc2a1731b855ca",
+            "green_mask": false
+        },
+        "result_title": {
+            "source": "image6.png",
+            "source_sha256": "8e3b03166e0afae1c1d002d2fa17e23ab5e60f2aa5d4a5eb2323109edd5530f9",
+            "box": [
+                10,
+                37,
+                112,
+                76
+            ],
+            "image": "AutoRecruit/result_title.png",
+            "sha256": "512be11cc392f260db276cc1f1fb155700e54b9fa2a945cccb09d9c1515ebc17",
+            "green_mask": false
+        },
+        "result_ok": {
+            "source": "image6.png",
+            "source_sha256": "8e3b03166e0afae1c1d002d2fa17e23ab5e60f2aa5d4a5eb2323109edd5530f9",
+            "box": [
+                1043,
+                613,
+                1256,
+                678
+            ],
+            "image": "AutoRecruit/result_ok.png",
+            "sha256": "23363041d4905a995d84db9db3661734980d9054cd149178f35c2b8b5c9cdb58",
+            "green_mask": false
+        },
+        "repeat": {
+            "source": "image6.png",
+            "source_sha256": "8e3b03166e0afae1c1d002d2fa17e23ab5e60f2aa5d4a5eb2323109edd5530f9",
+            "box": [
+                787,
+                611,
+                1007,
+                681
+            ],
+            "image": "AutoRecruit/repeat.png",
+            "sha256": "efdb2ef9b31b856aa4167b6833e1a611c3a2e757bfdc264d03750260e6bfe9bb",
+            "green_mask": true
+        }
+    }
+}

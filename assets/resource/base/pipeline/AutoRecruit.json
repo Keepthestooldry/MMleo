@@ -1,0 +1,1211 @@
+{
+    "Entry_AutoRecruit": {
+        "doc": "独立自动海选招募；计数和状态由本次 Python 会话维护，不覆盖每日海选节点。",
+        "recognition": "DirectHit",
+        "action": "Custom",
+        "custom_action": "AutoRecruit",
+        "custom_action_param": {
+            "batch_size": 1,
+            "limit_mode": "rounds",
+            "rounds": 1,
+            "max_swipes": 8,
+            "timeout": 30
+        }
+    },
+    "AutoRecruit_Home": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "template": "AutoRecruit/home_entry.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.55,
+                    0.65,
+                    0.45,
+                    0.35
+                ],
+                "fallback": "Home_OCR",
+                "fallback_search": [
+                    0,
+                    0,
+                    0.4,
+                    0.18
+                ]
+            }
+        }
+    },
+    "AutoRecruit_HomeEntry": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/home_entry.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.55,
+                    0.65,
+                    0.45,
+                    0.35
+                ],
+                "fallback": "HomeEntry_OCR"
+            }
+        }
+    },
+    "AutoRecruit_Lobby": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "template": "AutoRecruit/lobby.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.45,
+                    0,
+                    0.55,
+                    0.27
+                ],
+                "fallback": "Lobby_OCR"
+            }
+        }
+    },
+    "AutoRecruit_MenuButton": {
+        "recognition": "TemplateMatch",
+        "template": "菜单icon.png",
+        "threshold": 0.88,
+        "action": "Click",
+        "attach": {
+            "visual": {
+                "search": [0.76, 0.0, 0.24, 0.24]
+            }
+        }
+    },
+    "AutoRecruit_MenuPanel": {
+        "recognition": "TemplateMatch",
+        "template": "AutoRecruit/menu_panel.png",
+        "threshold": 0.90,
+        "attach": {
+            "visual": {
+                "search": [0.40, 0.25, 0.21, 0.27],
+                "fallback": "MenuPanel_OCR",
+                "fallback_search": [0.43, 0.40, 0.17, 0.10]
+            }
+        }
+    },
+    "AutoRecruit_MenuPanel_OCR": {
+        "recognition": "OCR",
+        "expected": "^道具仓库$"
+    },
+    "AutoRecruit_MenuScout": {
+        "recognition": "TemplateMatch",
+        "template": "AutoRecruit/menu_scout.png",
+        "threshold": 0.90,
+        "action": "Click",
+        "attach": {
+            "visual": {
+                "search": [0.68, 0.74, 0.18, 0.26],
+                "fallback": "MenuScout_OCR"
+            }
+        }
+    },
+    "AutoRecruit_MenuScout_OCR": {
+        "recognition": "OCR",
+        "expected": "^招募$"
+    },
+    "AutoRecruit_Banner": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": [
+            "AutoRecruit/banner.png",
+            "AutoRecruit/banner_selected.png"
+        ],
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0,
+                    0.12,
+                    0.26,
+                    0.88
+                ],
+                "fallback": "Banner_OCR"
+            }
+        }
+    },
+    "AutoRecruit_PoolTitle": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "template": "AutoRecruit/pool_title.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.3,
+                    0.12,
+                    0.7,
+                    0.4
+                ],
+                "fallback": "PoolTitle_OCR"
+            }
+        }
+    },
+    "AutoRecruit_PoolTickets": {
+        "recognition": "OCR",
+        "roi": [
+            580,
+            26,
+            110,
+            47
+        ],
+        "expected": "^[0-9][0-9,，.\\s]*$",
+        "attach": {
+            "visual": {
+                "anchor": "PoolTicketIcon",
+                "offset": [
+                    43,
+                    -11,
+                    120,
+                    49
+                ]
+            }
+        }
+    },
+    "AutoRecruit_ResultTickets": {
+        "recognition": "OCR",
+        "roi": [
+            910,
+            26,
+            110,
+            47
+        ],
+        "expected": "^[0-9][0-9,，.\\s]*$",
+        "attach": {
+            "visual": {
+                "anchor": "ResultTicketIcon",
+                "offset": [
+                    61,
+                    -11,
+                    120,
+                    49
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Pull1": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/pull1.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.35,
+                    0.62,
+                    0.65,
+                    0.38
+                ],
+                "fallback": "Pull1_OCR",
+                "guard": "Pull1_OCR",
+                "guard_roi": [
+                    0,
+                    0,
+                    179,
+                    133
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Repeat1": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/repeat.png",
+        "threshold": 0.9,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.48,
+                    0.72,
+                    0.4,
+                    0.28
+                ],
+                "fallback": "Repeat1_OCR",
+                "guard": "Repeat1_OCR",
+                "guard_roi": [
+                    40,
+                    -3,
+                    165,
+                    73
+                ]
+            }
+        },
+        "green_mask": true
+    },
+    "AutoRecruit_Pull10": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/pull10.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.35,
+                    0.62,
+                    0.65,
+                    0.38
+                ],
+                "fallback": "Pull10_OCR",
+                "guard": "Pull10_OCR",
+                "guard_roi": [
+                    0,
+                    0,
+                    179,
+                    133
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Repeat10": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/repeat.png",
+        "threshold": 0.9,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.48,
+                    0.72,
+                    0.4,
+                    0.28
+                ],
+                "fallback": "Repeat10_OCR",
+                "guard": "Repeat10_OCR",
+                "guard_roi": [
+                    40,
+                    -3,
+                    165,
+                    73
+                ]
+            }
+        },
+        "green_mask": true
+    },
+    "AutoRecruit_Pull100": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/pull100.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.35,
+                    0.62,
+                    0.65,
+                    0.38
+                ],
+                "fallback": "Pull100_OCR",
+                "guard": "Pull100_OCR",
+                "guard_roi": [
+                    0,
+                    0,
+                    179,
+                    133
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Repeat100": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/repeat.png",
+        "threshold": 0.9,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.48,
+                    0.72,
+                    0.4,
+                    0.28
+                ],
+                "fallback": "Repeat100_OCR",
+                "guard": "Repeat100_OCR",
+                "guard_roi": [
+                    40,
+                    -3,
+                    165,
+                    73
+                ]
+            }
+        },
+        "green_mask": true
+    },
+    "AutoRecruit_ConfirmTitle": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "template": "AutoRecruit/confirm_title.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.12,
+                    0.03,
+                    0.76,
+                    0.3
+                ],
+                "fallback": "ConfirmTitle_OCR"
+            }
+        }
+    },
+    "AutoRecruit_ConsumeText": {
+        "recognition": "OCR",
+        "roi": [
+            450,
+            215,
+            380,
+            85
+        ],
+        "expected": "消耗",
+        "attach": {
+            "visual": {
+                "anchor": "ConfirmTitle",
+                "offset": [
+                    -123,
+                    121,
+                    380,
+                    85
+                ]
+            }
+        }
+    },
+    "AutoRecruit_BeforeTickets": {
+        "recognition": "OCR",
+        "roi": [
+            540,
+            355,
+            140,
+            65
+        ],
+        "expected": "^[0-9][0-9,，.\\s]*$",
+        "attach": {
+            "visual": {
+                "anchor": "ConfirmTitle",
+                "offset": [
+                    -33,
+                    261,
+                    140,
+                    65
+                ]
+            }
+        }
+    },
+    "AutoRecruit_AfterTickets": {
+        "recognition": "OCR",
+        "roi": [
+            795,
+            355,
+            150,
+            65
+        ],
+        "expected": "^[0-9][0-9,，.\\s]*$",
+        "attach": {
+            "visual": {
+                "anchor": "ConfirmTitle",
+                "offset": [
+                    222,
+                    261,
+                    150,
+                    65
+                ]
+            }
+        }
+    },
+    "AutoRecruit_ConfirmOK": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/confirm_ok.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.3,
+                    0.55,
+                    0.5,
+                    0.35
+                ],
+                "fallback": "ConfirmOK_OCR",
+                "anchor": "ConfirmTitle",
+                "offset": [
+                    65,
+                    422,
+                    235,
+                    110
+                ]
+            }
+        }
+    },
+    "AutoRecruit_CancelConfirm": {
+        "doc": "启动时旧确认框的海选档位与当前设置不同，取消后重选。",
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/cancel.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.2,
+                    0.55,
+                    0.5,
+                    0.35
+                ],
+                "fallback": "CancelConfirm_OCR",
+                "anchor": "ConfirmTitle",
+                "offset": [
+                    -150,
+                    422,
+                    235,
+                    110
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Touch": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/touch.png",
+        "threshold": 0.82,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.08,
+                    0.3,
+                    0.84,
+                    0.4
+                ],
+                "fallback": "Touch_OCR"
+            }
+        }
+    },
+    "AutoRecruit_Skip": {
+        "doc": "右上角快进图标可能与文字合并识别为 >SKIP；允许非字母前缀。",
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/skip.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.65,
+                    0,
+                    0.35,
+                    0.23
+                ],
+                "fallback": "Skip_OCR"
+            }
+        }
+    },
+    "AutoRecruit_ResultTitle": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "template": "AutoRecruit/result_title.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0,
+                    0,
+                    0.35,
+                    0.25
+                ],
+                "fallback": "ResultTitle_OCR"
+            }
+        }
+    },
+    "AutoRecruit_ResultOK": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "action": "Click",
+        "template": "AutoRecruit/result_ok.png",
+        "threshold": 0.88,
+        "attach": {
+            "visual": {
+                "search": [
+                    0.65,
+                    0.72,
+                    0.35,
+                    0.28
+                ],
+                "fallback": "ResultOK_OCR"
+            }
+        }
+    },
+    "AutoRecruit_WarehouseNotice": {
+        "recognition": "OCR",
+        "roi": [
+            250,
+            70,
+            800,
+            420
+        ],
+        "expected": [
+            "新卡片移入休息室",
+            "卡片仓库已满",
+            "卡片持有数量.*上限"
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.1,
+                    0.06,
+                    0.8,
+                    0.7
+                ]
+            }
+        }
+    },
+    "AutoRecruit_NoticeOK": {
+        "recognition": "OCR",
+        "roi": [
+            430,
+            510,
+            430,
+            110
+        ],
+        "expected": "^\\s*(?:O\\s*K|确认|确定)\\s*$",
+        "action": "Click",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.2,
+                    0.55,
+                    0.6,
+                    0.4
+                ]
+            }
+        }
+    },
+    "AutoRecruit_CloseReveal": {
+        "recognition": "OCR",
+        "roi": [
+            500,
+            535,
+            290,
+            150
+        ],
+        "expected": "^\\s*关闭\\s*$",
+        "action": "Click",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.2,
+                    0.6,
+                    0.6,
+                    0.4
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Insufficient": {
+        "recognition": "OCR",
+        "roi": [
+            235,
+            150,
+            810,
+            350
+        ],
+        "expected": [
+            "招募券.*(?:不足|不够)",
+            "(?:不足|不够).*招募券",
+            "持有数量不足",
+            "道具不足"
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.1,
+                    0.16,
+                    0.8,
+                    0.6
+                ]
+            }
+        }
+    },
+    "AutoRecruit_NetworkError": {
+        "recognition": "OCR",
+        "roi": [
+            235,
+            150,
+            810,
+            350
+        ],
+        "expected": [
+            "网络.*(?:异常|错误|失败|中断)",
+            "连接.*(?:异常|错误|失败|中断)",
+            "通信.*(?:异常|错误|失败)",
+            "重新登录",
+            "服务器维护"
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.1,
+                    0.16,
+                    0.8,
+                    0.6
+                ]
+            }
+        }
+    },
+    "AutoRecruit_SwipeBanner": {
+        "doc": "仅由 Agent 确认招募页且未发现目标后调用；最多滑动 max_swipes 次。",
+        "action": "Swipe",
+        "begin": [
+            105,
+            655,
+            5,
+            5
+        ],
+        "end": [
+            105,
+            235,
+            5,
+            5
+        ],
+        "duration": 450,
+        "post_delay": 400
+    },
+    "AutoRecruit_BatchConfig": {
+        "doc": "独立界面配置节点；不执行动作，防止多项参数覆盖时互相丢失。",
+        "attach": {
+            "value": 1
+        }
+    },
+    "AutoRecruit_ModeConfig": {
+        "doc": "独立界面配置节点；不执行动作，防止多项参数覆盖时互相丢失。",
+        "attach": {
+            "value": "rounds"
+        }
+    },
+    "AutoRecruit_RoundsConfig": {
+        "doc": "独立界面配置节点；不执行动作，防止多项参数覆盖时互相丢失。",
+        "attach": {
+            "value": 1
+        }
+    },
+    "AutoRecruit_Home_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            93,
+            0,
+            181,
+            87
+        ],
+        "expected": "等级",
+        "attach": {
+            "visual": {
+                "search": [
+                    0,
+                    0,
+                    0.4,
+                    0.18
+                ]
+            }
+        }
+    },
+    "AutoRecruit_HomeEntry_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            930,
+            530,
+            140,
+            175
+        ],
+        "expected": "^招募$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.55,
+                    0.65,
+                    0.45,
+                    0.35
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Lobby_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            920,
+            15,
+            180,
+            70
+        ],
+        "expected": "上次的结果",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.45,
+                    0,
+                    0.55,
+                    0.27
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Banner_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            0,
+            95,
+            221,
+            625
+        ],
+        "expected": "海选招募",
+        "attach": {
+            "visual": {
+                "search": [
+                    0,
+                    0.12,
+                    0.26,
+                    0.88
+                ]
+            }
+        }
+    },
+    "AutoRecruit_PoolTitle_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            736,
+            168,
+            347,
+            145
+        ],
+        "expected": "^海选招募$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.3,
+                    0.12,
+                    0.7,
+                    0.4
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Pull1_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            695,
+            542,
+            180,
+            139
+        ],
+        "expected": [
+            "^\\s*1\\s*$",
+            "^\\s*招募\\s*$"
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.35,
+                    0.62,
+                    0.65,
+                    0.38
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Pull10_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            887,
+            542,
+            180,
+            139
+        ],
+        "expected": [
+            "^\\s*10\\s*$",
+            "^\\s*10\\s*连招募\\s*$"
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.35,
+                    0.62,
+                    0.65,
+                    0.38
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Pull100_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            1080,
+            542,
+            180,
+            139
+        ],
+        "expected": [
+            "^\\s*100\\s*$",
+            "^\\s*100\\s*连招募\\s*$"
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.35,
+                    0.62,
+                    0.65,
+                    0.38
+                ]
+            }
+        }
+    },
+    "AutoRecruit_ConfirmTitle_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            540,
+            80,
+            200,
+            65
+        ],
+        "expected": "^海选招募$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.12,
+                    0.03,
+                    0.76,
+                    0.3
+                ]
+            }
+        }
+    },
+    "AutoRecruit_ConfirmOK_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            653,
+            527,
+            191,
+            84
+        ],
+        "expected": "^\\s*O\\s*K\\s*$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.3,
+                    0.55,
+                    0.5,
+                    0.35
+                ]
+            }
+        }
+    },
+    "AutoRecruit_CancelConfirm_OCR": {
+        "doc": "启动时旧确认框的海选档位与当前设置不同，取消后重选。",
+        "recognition": "OCR",
+        "roi": [
+            430,
+            527,
+            205,
+            84
+        ],
+        "expected": "^\\s*取消\\s*$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.2,
+                    0.55,
+                    0.5,
+                    0.35
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Touch_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            200,
+            265,
+            880,
+            170
+        ],
+        "expected": "TOUCH\\s*SCREEN",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.08,
+                    0.3,
+                    0.84,
+                    0.4
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Skip_OCR": {
+        "doc": "右上角快进图标可能与文字合并识别为 >SKIP；允许非字母前缀。",
+        "recognition": "OCR",
+        "roi": [
+            1070,
+            0,
+            210,
+            120
+        ],
+        "expected": "^[^A-Za-z]*SKIP\\s*$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.65,
+                    0,
+                    0.35,
+                    0.23
+                ]
+            }
+        }
+    },
+    "AutoRecruit_ResultTitle_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            155,
+            125
+        ],
+        "expected": "招募结果",
+        "attach": {
+            "visual": {
+                "search": [
+                    0,
+                    0,
+                    0.35,
+                    0.25
+                ]
+            }
+        }
+    },
+    "AutoRecruit_ResultOK_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            1020,
+            590,
+            250,
+            110
+        ],
+        "expected": "^\\s*O\\s*K\\s*$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.65,
+                    0.72,
+                    0.35,
+                    0.28
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Repeat1_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            775,
+            600,
+            240,
+            90
+        ],
+        "expected": [
+            "^(?:再进行\\s*)?1\\s*次招募$",
+            "^1\\s*连招募$"
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.48,
+                    0.72,
+                    0.4,
+                    0.28
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Repeat10_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            775,
+            600,
+            240,
+            90
+        ],
+        "expected": "^\\s*10\\s*连招募\\s*$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.48,
+                    0.72,
+                    0.4,
+                    0.28
+                ]
+            }
+        }
+    },
+    "AutoRecruit_Repeat100_OCR": {
+        "recognition": "OCR",
+        "roi": [
+            775,
+            600,
+            240,
+            90
+        ],
+        "expected": "^\\s*100\\s*连招募\\s*$",
+        "attach": {
+            "visual": {
+                "search": [
+                    0.48,
+                    0.72,
+                    0.4,
+                    0.28
+                ]
+            }
+        }
+    },
+    "AutoRecruit_PoolTicketIcon": {
+        "recognition": "TemplateMatch",
+        "template": "AutoRecruit/pool_ticket.png",
+        "threshold": 0.86,
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.25,
+                    0,
+                    0.35,
+                    0.27
+                ]
+            }
+        }
+    },
+    "AutoRecruit_ResultTicketIcon": {
+        "recognition": "TemplateMatch",
+        "template": "AutoRecruit/result_ticket.png",
+        "threshold": 0.86,
+        "roi": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "attach": {
+            "visual": {
+                "search": [
+                    0.45,
+                    0,
+                    0.45,
+                    0.27
+                ]
+            }
+        }
+    }
+}

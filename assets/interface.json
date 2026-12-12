@@ -45,6 +45,15 @@
     },
     "task": [
         {
+            "name": "自动海选招募",
+            "entry": "Entry_AutoRecruit",
+            "doc": "支持从主页、招募页、结果页、海选确认框、TOUCH SCREEN或SKIP接续。先检测当前节点，已有结果/演出不计入新轮数。仅使用海选招募券，券不足停止且不自动降档；结束时保留结果页。",
+            "option": [
+                "海选抽取方式",
+                "海选停止方式"
+            ]
+        },
+        {
             "name": "启动游戏",
             "entry": "Entry_StartUP"
         },
@@ -238,6 +247,93 @@
         }
     ],
     "option": {
+        "海选抽取方式": {
+            "doc": "三选一。每次确认前校验海选招募券、抽取数量及票券前后差值。",
+            "cases": [
+                {
+                    "name": "单抽",
+                    "pipeline_override": {
+                        "AutoRecruit_BatchConfig": {
+                            "attach": {
+                                "value": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "10连",
+                    "pipeline_override": {
+                        "AutoRecruit_BatchConfig": {
+                            "attach": {
+                                "value": 10
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "100连",
+                    "pipeline_override": {
+                        "AutoRecruit_BatchConfig": {
+                            "attach": {
+                                "value": 100
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "单抽"
+        },
+        "海选停止方式": {
+            "doc": "选择指定轮数时显示轮数输入；抽至票券不足时隐藏。剩余券少于所选档位就停止，不自动降档。",
+            "cases": [
+                {
+                    "name": "指定轮数",
+                    "pipeline_override": {
+                        "AutoRecruit_ModeConfig": {
+                            "attach": {
+                                "value": "rounds"
+                            }
+                        }
+                    },
+                    "option": [
+                        "海选招募轮数"
+                    ]
+                },
+                {
+                    "name": "抽至票券不足",
+                    "pipeline_override": {
+                        "AutoRecruit_ModeConfig": {
+                            "attach": {
+                                "value": "tickets"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "指定轮数"
+        },
+        "海选招募轮数": {
+            "type": "input",
+            "label": "海选招募轮数",
+            "description": "1轮是所选档位的一次招募，例如100连执行10轮，共1000抽。",
+            "inputs": [
+                {
+                    "name": "海选轮数",
+                    "label": "轮数",
+                    "default": "1",
+                    "pipeline_type": "int",
+                    "verify": "^(?:[1-9][0-9]{0,4}|100000)$",
+                    "pattern_msg": "请输入1至100000的整数"
+                }
+            ],
+            "pipeline_override": {
+                "AutoRecruit_RoundsConfig": {
+                    "attach": {
+                        "value": "{海选轮数}"
+                    }
+                }
+            }
+        },
         "订单与资源箱管理": {
             "cases": [
                 {
